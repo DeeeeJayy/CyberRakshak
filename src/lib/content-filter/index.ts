@@ -187,6 +187,9 @@ export function verifyVerhoeff(value: string): boolean {
 export function verifyLuhn(value: string): boolean {
   const digits = digitsFromFormattedInput(value)
   if (!digits || digits.length < 13 || digits.length > 19) return false
+  // Uniform values such as 0000… satisfy the checksum mathematically but are not
+  // plausible payment-card numbers.
+  if (/^(\d)\1+$/.test(digits)) return false
 
   let sum = 0
   let doubleDigit = false
@@ -220,24 +223,6 @@ interface BlockPattern {
 }
 
 const BLOCK_PATTERNS: BlockPattern[] = [
-  // ── Indian mobile number ──────────────────────────────────────────────
-  // 10 digits starting 6-9, optional +91/91/0 prefix
-  // May have spaces, dots, or dashes between digit groups
-  {
-    reason: 'content.filter.phone',
-    stage: 'base',
-    pattern:
-      /(?<!\d)(?:(?:\+91|91|0)[\s.\-]?)?[6-9]\d[\s.\-]?\d{4}[\s.\-]?\d{4}(?!\d)/,
-  },
-
-  // ── Generic phone heuristic (7+ digits with separators) ──────────────
-  {
-    reason: 'content.filter.phone',
-    stage: 'base',
-    pattern:
-      /(?<!\d)\+?[0-9](?:[0-9][\s.\-]?){6,9}[0-9](?!\d)/,
-  },
-
   // ── PAN card ─────────────────────────────────────────────────────────
   // Format (after lowercase): aaaaa9999a (5 letters, 4 digits, 1 letter)
   {
@@ -354,14 +339,28 @@ export function filterContent(text: string, field?: string): FilterResult {
   const baseNorm = normalizeText(text)
   const textNorm = normalizeForTextPatterns(text)
 
-  const aadhaarCandidates = baseNorm.match(/(?<!\d)\d(?:[\s.-]?\d){11}(?!\d)/g) ?? []
-  if (aadhaarCandidates.some(verifyVerhoeff)) {
+  // Consume each whole numeric run once. Regexes that search for a fixed-length
+  // substring can otherwise mistake part of a longer reference/timestamp for a phone,
+  // Aadhaar, or card number.
+  const numericRuns = (baseNorm.match(/(?<![\p{L}\p{N}])\+?\d[\d\s.-]*/gu) ?? [])
+    .map((run) => run.trim().replace(/^[\s.-]+|[\s.-]+$/g, ''))
+  const digitRuns = numericRuns.map((run) => ({ run, digits: run.replace(/\D/g, '') }))
+
+  if (digitRuns.some(({ run, digits }) => digits.length === 12 && verifyVerhoeff(run))) {
     return { clean: false, reason: 'content.filter.aadhaar', field }
   }
 
-  const cardCandidates = baseNorm.match(/(?<!\d)\d(?:[\s.-]?\d){12,18}(?!\d)/g) ?? []
-  if (cardCandidates.some(verifyLuhn)) {
+  if (digitRuns.some(({ run, digits }) => digits.length >= 13 && digits.length <= 19 && verifyLuhn(run))) {
     return { clean: false, reason: 'content.filter.card', field }
+  }
+
+  for (const { digits } of digitRuns) {
+    const isIndianMobile = (digits.length === 10 && /^[6-9]/.test(digits))
+      || (digits.length === 11 && /^0[6-9]/.test(digits))
+      || (digits.length === 12 && /^91[6-9]/.test(digits))
+    if (isIndianMobile || (digits.length >= 8 && digits.length <= 11)) {
+      return { clean: false, reason: 'content.filter.phone', field }
+    }
   }
 
   if (containsSpelledIndianMobile(textNorm)) {
