@@ -1,0 +1,237 @@
+{
+  "benchmark": "CyberRakshak Phase 2 Quantitative Security Benchmark",
+  "generatedAt": "2026-12-09T11:00:19.679Z",
+  "runtime": {
+    "node": "v24.16.0",
+    "platform": "win32",
+    "arch": "x64"
+  },
+  "modules": {
+    "phishingRiskEngine": {
+      "module": "src/modules/intelligence/phishing-risk.ts",
+      "entryPoint": "assessPhishingRisk",
+      "flagThresholdScore": 25,
+      "rounds": 50,
+      "totalEvaluations": 2000,
+      "total": 40,
+      "positives": 20,
+      "negatives": 20,
+      "truePositives": 20,
+      "falsePositives": 1,
+      "trueNegatives": 19,
+      "falseNegatives": 0,
+      "accuracyPct": 97.5,
+      "detectionRatePct": 100,
+      "falsePositiveRatePct": 5,
+      "avgLatencyMs": 0.1677,
+      "p95LatencyMs": 0.4854,
+      "misclassifiedCases": [
+        {
+          "id": "legit-19",
+          "category": "safe_message",
+          "expectedMalicious": false,
+          "predictedMalicious": true,
+          "score": 45,
+          "severity": "medium",
+          "signalCodes": [
+            "SCAM_OTP_UPI_PIN"
+          ]
+        }
+      ]
+    },
+    "piiChecksumFilter": {
+      "module": "src/lib/content-filter/index.ts",
+      "entryPoint": "filterContent",
+      "totalCases": 30,
+      "benignCases": 20,
+      "realPiiCases": 10,
+      "rounds": 100,
+      "legacyRegexOnly": {
+        "total": 30,
+        "positives": 10,
+        "negatives": 20,
+        "truePositives": 10,
+        "falsePositives": 20,
+        "trueNegatives": 0,
+        "falseNegatives": 0,
+        "accuracyPct": 33.33,
+        "detectionRatePct": 100,
+        "falsePositiveRatePct": 100,
+        "avgLatencyMs": 0.0024,
+        "falsePositivesList": [
+          {
+            "id": "benign-01",
+            "reason": "content.filter.aadhaar"
+          },
+          {
+            "id": "benign-02",
+            "reason": "content.filter.aadhaar"
+          },
+          {
+            "id": "benign-03",
+            "reason": "content.filter.aadhaar"
+          },
+          {
+            "id": "benign-04",
+            "reason": "content.filter.aadhaar"
+          },
+          {
+            "id": "benign-05",
+            "reason": "content.filter.aadhaar"
+          },
+          {
+            "id": "benign-06",
+            "reason": "content.filter.aadhaar"
+          },
+          {
+            "id": "benign-07",
+            "reason": "content.filter.aadhaar"
+          },
+          {
+            "id": "benign-08",
+            "reason": "content.filter.aadhaar"
+          },
+          {
+            "id": "benign-09",
+            "reason": "content.filter.phone"
+          },
+          {
+            "id": "benign-10",
+            "reason": "content.filter.aadhaar"
+          },
+          {
+            "id": "benign-11",
+            "reason": "content.filter.card"
+          },
+          {
+            "id": "benign-12",
+            "reason": "content.filter.card"
+          },
+          {
+            "id": "benign-13",
+            "reason": "content.filter.card"
+          },
+          {
+            "id": "benign-14",
+            "reason": "content.filter.card"
+          },
+          {
+            "id": "benign-15",
+            "reason": "content.filter.card"
+          },
+          {
+            "id": "benign-16",
+            "reason": "content.filter.card"
+          },
+          {
+            "id": "benign-17",
+            "reason": "content.filter.card"
+          },
+          {
+            "id": "benign-18",
+            "reason": "content.filter.card"
+          },
+          {
+            "id": "benign-19",
+            "reason": "content.filter.card"
+          },
+          {
+            "id": "benign-20",
+            "reason": "content.filter.card"
+          }
+        ],
+        "falseNegativesList": []
+      },
+      "upgradedVerhoeffLuhn": {
+        "total": 30,
+        "positives": 10,
+        "negatives": 20,
+        "truePositives": 10,
+        "falsePositives": 2,
+        "trueNegatives": 18,
+        "falseNegatives": 0,
+        "accuracyPct": 93.33,
+        "detectionRatePct": 100,
+        "falsePositiveRatePct": 10,
+        "avgLatencyMs": 0.0075,
+        "falsePositivesList": [
+          {
+            "id": "benign-13",
+            "reason": "content.filter.card"
+          },
+          {
+            "id": "benign-14",
+            "reason": "content.filter.card"
+          }
+        ],
+        "falseNegativesList": []
+      },
+      "falsePositiveRateReductionPctPoints": 90
+    },
+    "slidingWindowAndSimHash": {
+      "slidingWindowRateLimiter": {
+        "module": "src/lib/rate-limit/index.ts",
+        "entryPoints": [
+          "MemoryStore",
+          "computeSlidingWindowCount",
+          "checkRateLimit"
+        ],
+        "scenariosTested": 6,
+        "totalBoundaryBurstExcessAttempts": 125,
+        "fixedWindow": {
+          "excessAllowed": 125,
+          "excessBlocked": 0,
+          "boundaryBurstBlockingRatePct": 0,
+          "observedBurstMultiplier": 2
+        },
+        "slidingWindow": {
+          "excessAllowed": 6,
+          "excessBlocked": 119,
+          "boundaryBurstBlockingRatePct": 95.2,
+          "observedBurstMultiplier": 1.05
+        },
+        "avgCheckRateLimitLatencyMs": 0.0315,
+        "avgComputeSlidingWindowCountLatencyMs": 0.000276
+      },
+      "simHashCampaignDetection": {
+        "module": "src/modules/trust/simhash.ts",
+        "entryPoint": "isNearDuplicateCampaign",
+        "corpusSize": 3,
+        "rounds": 100,
+        "total": 20,
+        "positives": 10,
+        "negatives": 10,
+        "truePositives": 7,
+        "falsePositives": 0,
+        "trueNegatives": 10,
+        "falseNegatives": 3,
+        "accuracyPct": 85,
+        "detectionRatePct": 70,
+        "falsePositiveRatePct": 0,
+        "avgHammingDistanceDuplicates": 2,
+        "avgHammingDistanceDistinct": 14.9,
+        "avgLatencyMs": 0.2382,
+        "misclassifiedCases": [
+          {
+            "id": "dup-06",
+            "expectedDuplicate": true,
+            "predictedDuplicate": false,
+            "minDistance": 4
+          },
+          {
+            "id": "dup-07",
+            "expectedDuplicate": true,
+            "predictedDuplicate": false,
+            "minDistance": 4
+          },
+          {
+            "id": "dup-08",
+            "expectedDuplicate": true,
+            "predictedDuplicate": false,
+            "minDistance": 5
+          }
+        ]
+      }
+    }
+  }
+}

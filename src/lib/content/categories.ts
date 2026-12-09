@@ -1,0 +1,18 @@
+export const categoryNames: Record<string, [string, string]> = {
+  UPI_PAYMENT_FRAUD: ['UPI / Payment fraud', 'UPI / भुगतान धोखाधड़ी'],
+  DIGITAL_ARREST: ['Digital arrest', 'डिजिटल अरेस्ट'],
+  KYC_BANK_UPDATE: ['KYC / bank update', 'KYC / बैंक अपडेट'],
+  OTP_FRAUD: ['OTP fraud', 'OTP धोखाधड़ी'],
+  FAKE_JOB: ['Fake job', 'नकली नौकरी'],
+  INVESTMENT_SCAM: ['Investment scam', 'निवेश धोखाधड़ी'],
+  LOAN_APP_HARASSMENT: ['Loan app harassment', 'लोन ऐप उत्पीड़न'],
+  SEXTORTION: ['Sextortion', 'सेक्सटॉर्शन'],
+  SIM_SWAP: ['SIM swap', 'SIM स्वैप'],
+  COURIER_PARCEL: ['Courier / parcel', 'कूरियर / पार्सल'],
+  FAKE_CUSTOMER_CARE: ['Fake customer care', 'नकली कस्टमर केयर'],
+  PHISHING_SMS_WHATSAPP: ['Phishing message', 'फ़िशिंग संदेश'],
+  QR_CODE_SCAM: ['QR code scam', 'QR कोड धोखाधड़ी'],
+  SOCIAL_MEDIA_IMPERSONATION: ['Social impersonation', 'सोशल मीडिया प्रतिरूपण'],
+  OTHER: ['Other', 'अन्य'],
+  PERSONAL_DATA_REQUEST: ['Personal data request', 'व्यक्तिगत डेटा का अनुरोध'],
+}

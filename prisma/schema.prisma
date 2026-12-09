@@ -1,0 +1,443 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ─────────────────────────────────────────────
+// Enums
+// ─────────────────────────────────────────────
+
+enum Role {
+  USER
+  CONTRIBUTOR
+  MODERATOR
+  ADMIN
+}
+
+enum AccountStatus {
+  ACTIVE
+  SUSPENDED
+  BANNED
+  DELETED
+}
+
+enum IndianState {
+  ANDHRA_PRADESH
+  ARUNACHAL_PRADESH
+  ASSAM
+  BIHAR
+  CHHATTISGARH
+  GOA
+  GUJARAT
+  HARYANA
+  HIMACHAL_PRADESH
+  JHARKHAND
+  KARNATAKA
+  KERALA
+  MADHYA_PRADESH
+  MAHARASHTRA
+  MANIPUR
+  MEGHALAYA
+  MIZORAM
+  NAGALAND
+  ODISHA
+  PUNJAB
+  RAJASTHAN
+  SIKKIM
+  TAMIL_NADU
+  TELANGANA
+  TRIPURA
+  UTTAR_PRADESH
+  UTTARAKHAND
+  WEST_BENGAL
+  // Union Territories
+  ANDAMAN_NICOBAR
+  CHANDIGARH
+  DADRA_NAGAR_HAVELI_DAMAN_DIU
+  DELHI
+  JAMMU_KASHMIR
+  LADAKH
+  LAKSHADWEEP
+  PUDUCHERRY
+}
+
+enum AgeBand {
+  UNDER_18
+  AGE_18_24
+  AGE_25_34
+  AGE_35_44
+  AGE_45_54
+  AGE_55_64
+  AGE_65_PLUS
+}
+
+enum UserType {
+  STUDENT
+  PARENT
+  SENIOR
+  PROFESSIONAL
+  BUSINESS_OWNER
+  OTHER
+}
+
+enum VerificationTokenType {
+  EMAIL_VERIFICATION
+  PASSWORD_RESET
+}
+
+enum ScamCategory {
+  UPI_PAYMENT_FRAUD
+  DIGITAL_ARREST
+  KYC_BANK_UPDATE
+  OTP_FRAUD
+  FAKE_JOB
+  INVESTMENT_SCAM
+  LOAN_APP_HARASSMENT
+  SEXTORTION
+  SIM_SWAP
+  COURIER_PARCEL
+  FAKE_CUSTOMER_CARE
+  PHISHING_SMS_WHATSAPP
+  QR_CODE_SCAM
+  SOCIAL_MEDIA_IMPERSONATION
+  OTHER
+  PERSONAL_DATA_REQUEST
+}
+
+enum PostStatus {
+  VISIBLE
+  LIMITED
+  REMOVED
+  PENDING_REVIEW
+}
+
+enum ReactionType {
+  SHIELD
+  FIRE
+  IDEA
+  SUPPORT
+}
+
+enum CommunityCaseType {
+  REPORT
+  APPEAL
+}
+
+enum CommunityCaseStatus {
+  OPEN
+  REVIEWED
+  DISMISSED
+  ACTIONED
+}
+
+enum ContactRequestStatus {
+  OPEN
+  CONTACTED
+  RESOLVED
+}
+
+// ─────────────────────────────────────────────
+// Core Identity & Auth
+// ─────────────────────────────────────────────
+
+model User {
+  id                   String        @id @default(cuid())
+  email                String        @unique
+  emailVerified        DateTime?
+  privacyConsentAt     DateTime?
+  privacyNoticeVersion String?
+  username             String        @unique
+  passwordHash         String?
+  role                 Role          @default(USER)
+  status               AccountStatus @default(ACTIVE)
+
+  // Gamification / community
+  protectionScore Int      @default(0)
+  actionCount     Int      @default(0)
+  awarenessLevel  Int      @default(0)
+  streak          Int      @default(0)
+  badges          String[]
+  title           String?
+  trustScore      Int      @default(100)
+
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  deletedAt DateTime? // soft delete
+
+  // Relations
+  profile        UserProfile?
+  accounts       Account[]
+  sessions       Session[]
+  posts          Post[]
+  postShares     PostShare[]
+  postBookmarks  PostBookmark[]
+  topicFollows   TopicFollow[]
+  reactions      Reaction[]
+  actions        Action[]
+  activities     UserActivity[]
+  cases          CommunityCase[]
+  communityMedia CommunityMedia[]
+  auditLogs      AuditLog[]       @relation("AuditActor")
+
+  @@index([email])
+  @@index([username])
+  @@index([role])
+  @@index([status])
+  @@index([trustScore])
+}
+
+model UserProfile {
+  id                String       @id @default(cuid())
+  userId            String       @unique
+  user              User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  preferredLanguage String?
+  state             IndianState?
+  ageBand           AgeBand?
+  userType          UserType?
+  bio               String?      @db.VarChar(500)
+  avatarUrl         String?
+  createdAt         DateTime     @default(now())
+  updatedAt         DateTime     @updatedAt
+}
+
+// Auth.js v5 adapter models
+model Account {
+  id                String   @id @default(cuid())
+  userId            String
+  user              User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String?
+  access_token      String?
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String?
+  session_state     String?
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  @@unique([provider, providerAccountId])
+  @@index([userId])
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expires      DateTime
+  createdAt    DateTime @default(now())
+
+  @@index([userId])
+}
+
+model VerificationToken {
+  id         String                @id @default(cuid())
+  identifier String
+  token      String                @unique
+  type       VerificationTokenType
+  tokenHash  String
+  expires    DateTime
+  used       Boolean               @default(false)
+  createdAt  DateTime              @default(now())
+
+  @@index([identifier])
+  @@index([tokenHash])
+}
+
+// ─────────────────────────────────────────────
+// Audit & Activity
+// ─────────────────────────────────────────────
+
+model UserActivity {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type      String
+  metadata  Json?
+  ipHash    String?
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@index([createdAt])
+}
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  actorId   String?
+  actor     User?    @relation("AuditActor", fields: [actorId], references: [id], onDelete: SetNull)
+  targetId  String?
+  action    String
+  resource  String
+  metadata  Json?
+  ipHash    String?
+  userAgent String?
+  createdAt DateTime @default(now())
+
+  @@index([actorId])
+  @@index([action])
+  @@index([createdAt])
+}
+
+// ─────────────────────────────────────────────
+// Community
+// ─────────────────────────────────────────────
+
+model Post {
+  id                 String       @id @default(cuid())
+  userId             String
+  user               User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  displayName        String       @db.VarChar(50)
+  where              String       @db.VarChar(100)
+  category           ScamCategory
+  story              String       @db.VarChar(2000)
+  actionTaken        String       @db.VarChar(500)
+  imageId            String?      @unique
+  imageAlt           String?      @db.VarChar(160)
+  status             PostStatus   @default(PENDING_REVIEW)
+  trustScoreSnapshot Int
+  language           String       @default("en")
+  moderatorNote      String?
+  createdAt          DateTime     @default(now())
+  updatedAt          DateTime     @updatedAt
+
+  reactions Reaction[]
+  shares    PostShare[]
+  bookmarks PostBookmark[]
+  cases     CommunityCase[]
+  image     CommunityMedia? @relation(fields: [imageId], references: [id], onDelete: SetNull)
+
+  @@index([status])
+  @@index([userId])
+  @@index([createdAt])
+  @@index([category])
+  @@index([status, createdAt])
+}
+
+model CommunityMedia {
+  id        String   @id @db.VarChar(36)
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+  post      Post?
+
+  @@index([userId, createdAt])
+}
+
+model Reaction {
+  id        String       @id @default(cuid())
+  userId    String
+  user      User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  postId    String
+  post      Post         @relation(fields: [postId], references: [id], onDelete: Cascade)
+  type      ReactionType
+  createdAt DateTime     @default(now())
+
+  @@unique([userId, postId, type])
+  @@index([postId])
+}
+
+model PostShare {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  postId    String
+  post      Post     @relation(fields: [postId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@unique([userId, postId])
+  @@index([postId, createdAt])
+  @@index([userId, createdAt])
+}
+
+model PostBookmark {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  postId    String
+  post      Post     @relation(fields: [postId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@unique([userId, postId])
+  @@index([userId, createdAt])
+  @@index([postId])
+}
+
+model TopicFollow {
+  id        String       @id @default(cuid())
+  userId    String
+  user      User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  category  ScamCategory
+  createdAt DateTime     @default(now())
+
+  @@unique([userId, category])
+  @@index([userId, createdAt])
+}
+
+model CommunityCase {
+  id           String              @id @default(cuid())
+  type         CommunityCaseType
+  status       CommunityCaseStatus @default(OPEN)
+  reason       String              @db.VarChar(40)
+  details      String?             @db.VarChar(1000)
+  decisionNote String?             @db.VarChar(500)
+  reporterId   String?
+  reporter     User?               @relation(fields: [reporterId], references: [id], onDelete: SetNull)
+  postId       String
+  post         Post                @relation(fields: [postId], references: [id], onDelete: Cascade)
+  createdAt    DateTime            @default(now())
+  updatedAt    DateTime            @updatedAt
+
+  @@index([status, createdAt])
+  @@index([postId, type])
+  @@index([reporterId, postId, type, status])
+}
+
+model ContactRequest {
+  id        String               @id @default(cuid())
+  name      String               @db.VarChar(100)
+  email     String               @db.VarChar(255)
+  phone     String?              @db.VarChar(30)
+  topic     String               @db.VarChar(80)
+  message   String               @db.VarChar(3000)
+  status    ContactRequestStatus @default(OPEN)
+  userId    String?
+  createdAt DateTime             @default(now())
+  updatedAt DateTime             @updatedAt
+
+  @@index([status, createdAt])
+  @@index([email, createdAt])
+}
+
+model Action {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type      String
+  metadata  Json?
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@index([type])
+  @@index([createdAt])
+  @@index([userId, createdAt])
+}
+
+// ─────────────────────────────────────────────
+// Platform Aggregate Stats (single-row)
+// ─────────────────────────────────────────────
+
+model PlatformStats {
+  id             Int      @id @default(1)
+  totalPosts     Int      @default(0)
+  totalActions   Int      @default(0)
+  totalUsers     Int      @default(0)
+  totalReactions Int      @default(0)
+  lastUpdatedAt  DateTime @default(now())
+}

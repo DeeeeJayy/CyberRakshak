@@ -1,0 +1,70 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: cyberrakshak
+          POSTGRES_PASSWORD: ci-test-password
+          POSTGRES_DB: cyberrakshak_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U cyberrakshak -d cyberrakshak_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      DATABASE_URL: postgresql://cyberrakshak:ci-test-password@localhost:5432/cyberrakshak_test
+      AUTH_SECRET: ci-only-auth-secret-that-is-at-least-32-characters
+      AUTH_URL: http://localhost:3000
+      TRUSTED_ORIGIN: http://localhost:3000
+      NEXT_PUBLIC_APP_URL: http://localhost:3000
+      NODE_ENV: test
+
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - run: npx prisma migrate deploy
+      - run: npm run lint
+      - run: npx tsc --noEmit
+      - run: npm test
+      - run: npm run build
+        env:
+          NODE_ENV: production
+      - name: Start app for HTTP integration tests
+        run: |
+          NODE_ENV=development npm run dev -- --hostname 0.0.0.0 > /tmp/cyberrakshak.log 2>&1 &
+          echo $! > /tmp/cyberrakshak.pid
+          for attempt in $(seq 1 60); do
+            if curl --fail --silent http://localhost:3000/api/health > /dev/null; then exit 0; fi
+            sleep 2
+          done
+          cat /tmp/cyberrakshak.log
+          exit 1
+      - name: Smoke test key pages
+        run: |
+          for page in /en /en/login /en/register /en/scam-library /en/events /en/laws; do
+            curl --fail --silent --show-error "http://localhost:3000$page" > /dev/null
+          done
+      - name: Run account and community workflow
+        run: npm run test:integration
+        env:
+          NODE_ENV: test
+          CYBERRAKSHAK_TEST_BASE_URL: http://localhost:3000
+          CYBERRAKSHAK_TEST_DATABASE: 'true'

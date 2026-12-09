@@ -1,0 +1,712 @@
+@import "tailwindcss";
+
+/* =========================================================
+   Bharat Cyber Shield Design Tokens
+   ========================================================= */
+@theme inline {
+  /* Colors */
+  --color-background: #07038D;
+  --color-surface: #07038D;
+  --color-saffron: #FF6821;
+  --color-green: #076033;
+  --color-chakra-green: #076033;
+  --color-electric-blue: #FF6821;
+  --color-text-primary: #FFFFFF;
+  --color-text-muted: #FFFFFF;
+  --color-warning-red: #FF6821;
+  --color-glass: rgba(255, 255, 255, 0.05);
+
+  /* Existing blue utility classes now resolve to a Deep Saffron scale. */
+  --color-blue-50: #FFFFFF;
+  --color-blue-100: #FFFFFF;
+  --color-blue-200: #FF6821;
+  --color-blue-300: #FF6821;
+  --color-blue-400: #FF6821;
+  --color-blue-500: #FF6821;
+  --color-blue-600: #FF6821;
+  --color-blue-700: #FF6821;
+  --color-blue-800: #FF6821;
+  --color-blue-900: #FF6821;
+  --color-blue-950: #FF6821;
+
+  /* Green variants are reserved for safe, verified, and success states. */
+  --color-emerald-50: #FFFFFF;
+  --color-emerald-100: #FFFFFF;
+  --color-emerald-200: #FFFFFF;
+  --color-emerald-300: #076033;
+  --color-emerald-400: #076033;
+  --color-emerald-500: #076033;
+  --color-emerald-600: #076033;
+  --color-emerald-700: #076033;
+  --color-emerald-800: #076033;
+  --color-emerald-900: #076033;
+  --color-emerald-950: #076033;
+
+  /* Sky/cyan info accents become pale green-white shades. */
+  --color-sky-50: #FFFFFF;
+  --color-sky-100: #FFFFFF;
+  --color-sky-200: #FFFFFF;
+  --color-sky-300: #FFFFFF;
+  --color-sky-400: #076033;
+  --color-sky-500: #076033;
+  --color-sky-600: #076033;
+  --color-sky-700: #076033;
+  --color-sky-800: #076033;
+  --color-sky-900: #076033;
+  --color-sky-950: #076033;
+
+  --color-cyan-50: #FFFFFF;
+  --color-cyan-100: #FFFFFF;
+  --color-cyan-200: #FFFFFF;
+  --color-cyan-300: #FFFFFF;
+  --color-cyan-400: #076033;
+  --color-cyan-500: #076033;
+  --color-cyan-600: #076033;
+  --color-cyan-700: #076033;
+  --color-cyan-800: #076033;
+  --color-cyan-900: #076033;
+  --color-cyan-950: #076033;
+
+  --color-amber-50: #FFFFFF;
+  --color-amber-100: #FFFFFF;
+  --color-amber-200: #FF6821;
+  --color-amber-300: #FF6821;
+  --color-amber-400: #FF6821;
+  --color-amber-500: #FF6821;
+  --color-amber-600: #FF6821;
+  --color-amber-700: #FF6821;
+  --color-amber-800: #FF6821;
+  --color-amber-900: #FF6821;
+  --color-amber-950: #FF6821;
+
+  /* Neutral hierarchy uses only white at different opacities over the navy. */
+  --color-slate-50: #FFFFFF;
+  --color-slate-100: rgba(255, 255, 255, 0.96);
+  --color-slate-200: rgba(255, 255, 255, 0.9);
+  --color-slate-300: rgba(255, 255, 255, 0.82);
+  --color-slate-400: rgba(255, 255, 255, 0.7);
+  --color-slate-500: rgba(255, 255, 255, 0.55);
+  --color-slate-600: rgba(255, 255, 255, 0.4);
+  --color-slate-700: rgba(255, 255, 255, 0.3);
+  --color-slate-800: rgba(255, 255, 255, 0.2);
+  --color-slate-900: #07038D;
+  --color-slate-950: #07038D;
+
+  /* Warning and error states use the approved saffron accent. */
+  --color-red-100: #FFFFFF;
+  --color-red-200: #FF6821;
+  --color-red-300: #FF6821;
+  --color-red-400: #FF6821;
+  --color-red-500: #FF6821;
+  --color-red-600: #FF6821;
+  --color-rose-100: #FFFFFF;
+  --color-rose-200: #FF6821;
+  --color-rose-300: #FF6821;
+  --color-rose-400: #FF6821;
+  --color-rose-500: #FF6821;
+  --color-rose-600: #FF6821;
+
+  /* Font families */
+  --font-display: 'Arial', 'Noto Sans Devanagari', 'Nirmala UI', sans-serif;
+  --font-sans: 'Arial', 'Noto Sans Devanagari', 'Nirmala UI', sans-serif;
+  --font-mono: 'Cascadia Mono', 'JetBrains Mono', monospace;
+  --font-devanagari: 'Noto Sans Devanagari', 'Nirmala UI', sans-serif;
+
+  /* Border radius */
+  --radius-glass: 12px;
+  --radius-card: 16px;
+
+  /* Box shadows */
+  --shadow-glass: 0 4px 24px rgba(7, 3, 141, 0.4), inset 0 1px 0 rgba(255,255,255,0.05);
+  --shadow-saffron-glow: 0 0 20px rgba(255, 104, 33, 0.3);
+  --shadow-blue-glow: 0 0 20px rgba(255, 104, 33, 0.3);
+
+  /* Animations */
+  --animate-pulse-ring: pulse-ring 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+  --animate-scanline: scanline 8s linear infinite;
+  --animate-shimmer: shimmer 2.5s ease-in-out infinite;
+  --animate-gradient-drift: gradient-drift 12s ease infinite;
+  --animate-chakra-spin: chakra-spin 20s linear infinite;
+  --animate-subtle-glitch: subtle-glitch 6s steps(1) infinite;
+}
+
+/* =========================================================
+   CSS Variables (light fallback reference)
+   ========================================================= */
+:root {
+  --background: #07038D;
+  --surface: #07038D;
+  --saffron: #FF6821;
+  --green: #076033;
+  --chakra-green: #076033;
+  --electric-blue: #FF6821;
+  --text-primary: #FFFFFF;
+  --text-muted: #FFFFFF;
+  --warning-red: #FF6821;
+  --glass: rgba(255, 255, 255, 0.05);
+}
+
+/* =========================================================
+   @keyframes
+   ========================================================= */
+@keyframes pulse-ring {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(255, 104, 33, 0.4);
+    opacity: 1;
+  }
+  50% {
+    box-shadow: 0 0 0 16px rgba(255, 104, 33, 0);
+    opacity: 0.8;
+  }
+}
+
+@keyframes scanline {
+  0% { transform: translateY(-100%); }
+  100% { transform: translateY(100vh); }
+}
+
+@keyframes shimmer {
+  0% { background-position: -200% center; }
+  100% { background-position: 200% center; }
+}
+
+@keyframes gradient-drift {
+  0%, 100% { background-position: 0% 50%; }
+  50%       { background-position: 100% 50%; }
+}
+
+@keyframes chakra-spin {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+
+.chakra-loader {
+  transform-origin: center;
+  animation: chakra-spin 1.25s linear infinite;
+}
+
+@keyframes subtle-glitch {
+  0%, 90%, 100% {
+    text-shadow: none;
+    transform: none;
+  }
+  92% {
+    text-shadow: 2px 0 #076033, -2px 0 #FF6821;
+    transform: skewX(-1deg);
+  }
+  94% {
+    text-shadow: -2px 0 #076033, 2px 0 #FF6821;
+    transform: skewX(1deg);
+  }
+  96% {
+    text-shadow: none;
+    transform: none;
+  }
+}
+
+/* =========================================================
+   Base Styles
+   ========================================================= */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  background-color: var(--background);
+  color: var(--text-primary);
+  font-family: 'Arial', 'Noto Sans Devanagari', 'Nirmala UI', system-ui, sans-serif;
+  font-feature-settings: "cv11", "ss01";
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  min-height: 100vh;
+}
+
+/* Indic language fallback on elements that may render Devanagari */
+:lang(hi),
+:lang(mr),
+:lang(ne),
+[lang="hi"],
+[lang="mr"] {
+  font-family: 'Noto Sans Devanagari', 'Nirmala UI', sans-serif;
+}
+
+/* Glassmorphism utility */
+.glass {
+  background: rgba(255, 255, 255, 0.05);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 12px;
+}
+
+/* Shared transparent glass treatment for the sign-in and registration shell. */
+.auth-page {
+  background: transparent;
+}
+.scam-library-page {
+  /* Let the shared page backdrop show through, so filtering cannot expose a
+     different solid background beneath the changing guide grid. */
+  background: transparent;
+}
+.scam-library-hero {
+  background:
+    radial-gradient(ellipse at 85% 0%, rgba(255,104,33,.16), transparent 42%),
+    radial-gradient(ellipse at 0% 100%, rgba(7,96,51,.12), transparent 40%),
+    linear-gradient(135deg, rgba(255,255,255,.07), rgba(255,255,255,.025));
+}
+.scam-library-filter-panel,
+.scam-library-guide-card,
+.scam-library-resource-card,
+.scam-library-data-card,
+.scam-library-empty {
+  background-color: var(--surface-elevated);
+  border-color: var(--line);
+}
+.scam-library-filter-panel {
+  background-color: rgba(255,255,255,.045);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+.scam-library-guide-card {
+  background-image: linear-gradient(145deg, rgba(255,255,255,.045), rgba(255,255,255,.018));
+}
+.scam-library-input {
+  color: var(--text-primary);
+  background-color: var(--surface-elevated);
+  border-color: var(--line);
+}
+.scam-library-urgent {
+  background-image: linear-gradient(100deg, rgba(255,104,33,.16), rgba(255,255,255,.025));
+}
+html[data-theme="light"] .scam-library-hero {
+  background:
+    radial-gradient(ellipse at 85% 0%, rgba(255,104,33,.09), transparent 42%),
+    radial-gradient(ellipse at 0% 100%, rgba(7,96,51,.07), transparent 40%),
+    linear-gradient(135deg, rgba(7,3,141,.055), rgba(255,255,255,.76));
+}
+html[data-theme="light"] .scam-library-filter-panel {
+  background-color: rgba(255,255,255,.72);
+}
+html[data-theme="light"] .scam-library-guide-card,
+html[data-theme="light"] .scam-library-resource-card,
+html[data-theme="light"] .scam-library-empty {
+  background-color: rgba(255,255,255,.76);
+  background-image: none;
+}
+html[data-theme="light"] .scam-library-data-card {
+  background-color: rgba(7,96,51,.045);
+  background-image: none;
+}
+html[data-theme="light"] .scam-library-input {
+  background-color: rgba(255,255,255,.86);
+}
+html[data-theme="light"] .scam-library-urgent {
+  background-image: linear-gradient(100deg, rgba(255,104,33,.11), rgba(255,255,255,.78));
+}
+.scam-category-select {
+  color-scheme: dark;
+}
+.scam-category-select option {
+  color: #F8FAFC;
+  background-color: #11131A;
+}
+html[data-theme="light"] .scam-category-select {
+  color-scheme: light;
+  color: #10172B;
+  background-color: rgba(255,255,255,.86);
+  border-color: var(--line);
+}
+html[data-theme="light"] .scam-category-select option {
+  color: #10172B;
+  background-color: #FFFFFF;
+}
+.auth-glass {
+  background: rgba(255,255,255,.012);
+  border: 1px solid rgba(255,255,255,.075);
+  box-shadow: 0 8px 24px rgba(0,0,0,.075), inset 0 1px 0 rgba(255,255,255,.025);
+  backdrop-filter: blur(18px) saturate(112%);
+  -webkit-backdrop-filter: blur(18px) saturate(112%);
+}
+.auth-glass-aside {
+  background: rgba(255,255,255,.008);
+}
+.auth-input {
+  color: #F8FAFC;
+  background: rgba(255,255,255,.045);
+  border-color: rgba(255,255,255,.2);
+  transition: border-color 160ms ease, background-color 160ms ease, box-shadow 160ms ease;
+}
+.auth-input::placeholder { color: rgba(248,250,252,.52); }
+.auth-field-error { color: #FDA4AF; }
+.auth-error-box { color: #FECDD3; }
+.auth-page a:focus-visible,
+.auth-page button:focus-visible {
+  outline: 2px solid #FF6821;
+  outline-offset: 3px;
+}
+.auth-page input.auth-input:focus-visible {
+  outline: none;
+  border-color: rgba(255,104,33,.68);
+  box-shadow: 0 0 0 2px rgba(255,104,33,.14);
+}
+
+/* Brighter saffron pointer halo with a restrained tricolour particle trail. */
+.cursor-glow {
+  position: fixed;
+  z-index: 9999;
+  top: 0;
+  left: 0;
+  width: 38px;
+  height: 38px;
+  margin: -19px 0 0 -19px;
+  border: 1px solid rgba(255, 132, 74, 0.66);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 132, 74, 0.28) 0%, rgba(255, 104, 33, 0.17) 45%, rgba(255, 104, 33, 0.04) 72%, transparent 82%);
+  box-shadow: 0 0 16px rgba(255, 104, 33, 0.42), 0 0 34px rgba(255, 104, 33, 0.24);
+  opacity: 0;
+  pointer-events: none;
+  will-change: transform, opacity;
+  transition: opacity 120ms ease;
+}
+
+.cursor-glow.is-visible { opacity: 1; }
+
+.cursor-particle-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 9998;
+  overflow: hidden;
+  pointer-events: none;
+}
+.cursor-particle-burst {
+  position: fixed;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+.cursor-particle {
+  position: absolute;
+  width: 4px;
+  height: 4px;
+  border-radius: 9999px;
+  opacity: .88;
+  will-change: transform, opacity;
+  animation: cursor-particle-drift 820ms ease-out forwards;
+}
+.cursor-particle-0 {
+  background: #FF6821;
+  box-shadow: 0 0 7px rgba(255,104,33,.8), 0 0 13px rgba(255,104,33,.42);
+}
+.cursor-particle-1 {
+  background: #FFFFFF;
+  box-shadow: 0 0 6px rgba(255,255,255,.68), 0 0 11px rgba(255,255,255,.28);
+}
+.cursor-particle-2 {
+  background: #076033;
+  box-shadow: 0 0 7px rgba(7,96,51,.8), 0 0 13px rgba(7,96,51,.4);
+}
+.cursor-particle-chakra {
+  z-index: 1;
+  width: 4px;
+  height: 4px;
+  border: 1px solid #FFFFFF;
+  background: #07038D;
+  box-shadow: 0 0 2px rgba(7,3,141,.45);
+}
+@keyframes cursor-particle-drift {
+  to { opacity: 0; transform: translate3d(-16px, -12px, 0) scale(.45); }
+}
+
+/* Gradient text utility */
+.gradient-text-saffron {
+  background: linear-gradient(135deg, #FF6821 0%, #FF6821 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.gradient-text-tri {
+  background: linear-gradient(135deg, #FF6821 0%, #FFFFFF 50%, #076033 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* Focus ring */
+:focus-visible {
+  outline: 2px solid var(--saffron);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.skip-link {
+  position: fixed;
+  z-index: 100;
+  top: 0.75rem;
+  left: 0.75rem;
+  transform: translateY(-160%);
+  border-radius: 0.5rem;
+  background: #FF6821;
+  padding: 0.75rem 1rem;
+  color: #fff;
+  font-weight: 700;
+}
+
+.skip-link:focus {
+  transform: translateY(0);
+  outline: 3px solid #fff;
+  outline-offset: 3px;
+}
+
+/* Selection */
+::selection {
+  background: rgba(255, 104, 33, 0.3);
+  color: var(--text-primary);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  .cursor-glow { display: none; }
+  .cursor-particle-layer { display: none; }
+}
+
+/* Theme-aware brand tokens. Dark is the default CyberRakshak experience. */
+@theme inline {
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-saffron: var(--saffron);
+  --color-green: var(--green);
+  --color-chakra-blue: var(--chakra-blue);
+  --color-electric-blue: var(--saffron);
+  --color-text-primary: var(--text-primary);
+  --color-text-muted: var(--text-muted);
+  --color-glass: var(--glass);
+  --color-blue-50: #FFF5F0;
+  --color-blue-100: #FFE6DA;
+  --color-blue-200: #FFC8AE;
+  --color-blue-300: #FFAA82;
+  --color-blue-400: #FF8A56;
+  --color-blue-500: #FF6821;
+  --color-blue-600: #E95717;
+  --color-blue-700: #C9430C;
+  --color-blue-800: #96300A;
+  --color-blue-900: #69220A;
+  --color-blue-950: #3C1307;
+  --color-sky-50: #FFF5F0;
+  --color-sky-100: #FFE6DA;
+  --color-sky-200: #FFC8AE;
+  --color-sky-300: #FFAA82;
+  --color-sky-400: #FF8A56;
+  --color-sky-500: #FF6821;
+  --color-sky-600: #E95717;
+  --color-sky-700: #C9430C;
+  --color-sky-800: #96300A;
+  --color-sky-900: #69220A;
+  --color-sky-950: #3C1307;
+  --color-cyan-50: #FFF5F0;
+  --color-cyan-100: #FFE6DA;
+  --color-cyan-200: #FFC8AE;
+  --color-cyan-300: #FFAA82;
+  --color-cyan-400: #FF8A56;
+  --color-cyan-500: #FF6821;
+  --color-cyan-600: #E95717;
+  --color-cyan-700: #C9430C;
+  --color-cyan-800: #96300A;
+  --color-cyan-900: #69220A;
+  --color-cyan-950: #3C1307;
+  --color-emerald-50: #F0F7F2;
+  --color-emerald-100: #D8EBDD;
+  --color-emerald-200: #B2D7BD;
+  --color-emerald-300: #7EBA91;
+  --color-emerald-400: #4E9A6B;
+  --color-emerald-500: #247C4B;
+  --color-emerald-600: #076033;
+  --color-emerald-700: #064D2A;
+  --color-emerald-800: #053C22;
+  --color-emerald-900: #032D19;
+  --color-emerald-950: #021D10;
+  --color-amber-50: #FFF5F0;
+  --color-amber-100: #FFE6DA;
+  --color-amber-200: #FFC8AE;
+  --color-amber-300: #FFAA82;
+  --color-amber-400: #FF8A56;
+  --color-amber-500: #FF6821;
+  --color-amber-600: #E95717;
+  --color-amber-700: #C9430C;
+  --color-amber-800: #96300A;
+  --color-amber-900: #69220A;
+  --color-amber-950: #3C1307;
+  --color-slate-50: #F8FAFC;
+  --color-slate-100: #F1F5F9;
+  --color-slate-200: #E2E8F0;
+  --color-slate-300: #CBD5E1;
+  --color-slate-400: #94A3B8;
+  --color-slate-500: #64748B;
+  --color-slate-600: #475569;
+  --color-slate-700: #334155;
+  --color-slate-800: #1E293B;
+  --color-slate-900: #0F172A;
+  --color-slate-950: #070916;
+}
+
+:root,
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --background: #050608;
+  --surface: rgba(14, 15, 18, 0.76);
+  --surface-elevated: rgba(255, 255, 255, 0.055);
+  --saffron: #FF6821;
+  --saffron-ink: #FF8955;
+  --green: #076033;
+  --chakra-blue: #07038D;
+  --text-primary: #F8FAFC;
+  --text-muted: #C0C3CB;
+  --glass: rgba(255, 255, 255, 0.07);
+  --line: rgba(255, 255, 255, 0.14);
+}
+
+html[data-theme="light"] {
+  color-scheme: light;
+  --background: #F4F6FA;
+  --surface: #FFFFFF;
+  --surface-elevated: #FFFFFF;
+  --saffron: #FF6821;
+  --saffron-ink: #B63B08;
+  --green: #076033;
+  --chakra-blue: #07038D;
+  --text-primary: #10172B;
+  --text-muted: #526078;
+  --glass: rgba(255, 255, 255, 0.2);
+  --line: rgba(7, 12, 35, 0.12);
+}
+
+html { background: var(--background); }
+
+html body {
+  color: var(--text-primary);
+  background-color: var(--background);
+  background-image:
+    radial-gradient(ellipse at 8% -15%, rgba(255, 255, 255, 0.11), transparent 38%),
+    radial-gradient(ellipse at 92% 2%, rgba(255, 104, 33, 0.095), transparent 28%),
+    radial-gradient(ellipse at 80% 80%, rgba(7, 96, 51, 0.09), transparent 36%);
+  transition: background-color 220ms ease, color 220ms ease;
+}
+
+html h1,
+html h2,
+html h3 {
+  color: var(--text-primary) !important;
+}
+
+html[data-theme="light"] body {
+  background-image:
+    radial-gradient(ellipse at 4% -20%, rgba(7, 3, 141, 0.075), transparent 34%),
+    radial-gradient(ellipse at 100% 0%, rgba(255, 104, 33, 0.09), transparent 28%);
+}
+
+html[data-theme="dark"] [class*="bg-[#07038D]"],
+html[data-theme="dark"] [class*="bg-[#050B1F]"] {
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.075), rgba(255, 255, 255, 0.025)) !important;
+  border-color: var(--line);
+  backdrop-filter: blur(18px) saturate(125%);
+  -webkit-backdrop-filter: blur(18px) saturate(125%);
+}
+html[data-theme="dark"] [class*="bg-[linear-gradient"],
+html[data-theme="dark"] [class*="bg-[radial-gradient"] {
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.075), rgba(255, 255, 255, 0.025)) !important;
+  border-color: var(--line);
+  backdrop-filter: blur(18px) saturate(125%);
+  -webkit-backdrop-filter: blur(18px) saturate(125%);
+}
+
+html[data-theme="light"] [class*="bg-[#07038D]"],
+html[data-theme="light"] [class*="bg-[#050B1F]"] {
+  background-color: var(--surface) !important;
+}
+html[data-theme="light"] [class*="bg-slate-900"],
+html[data-theme="light"] [class*="bg-slate-950"] {
+  background-color: var(--surface) !important;
+}
+html[data-theme="light"] [class*="bg-[linear-gradient"],
+html[data-theme="light"] [class*="bg-[radial-gradient"] {
+  background-color: var(--surface-elevated) !important;
+  background-image: none !important;
+}
+html[data-theme="light"] [class*="bg-white/"] {
+  background-color: rgba(7, 12, 35, 0.035) !important;
+}
+html[data-theme="light"] [class~="text-white"],
+html[data-theme="light"] [class~="text-[#FFFFFF]"],
+html[data-theme="light"] [class~="text-slate-50"],
+html[data-theme="light"] [class~="text-slate-100"],
+html[data-theme="light"] [class*="text-slate-200"],
+html[data-theme="light"] [class*="text-slate-300"],
+html[data-theme="light"] [class*="text-slate-400"],
+html[data-theme="light"] [class*="text-slate-500"] {
+  color: var(--text-primary) !important;
+}
+html[data-theme="light"] [class*="text-blue-"],
+html[data-theme="light"] [class*="text-sky-"],
+html[data-theme="light"] [class*="text-cyan-"] {
+  color: var(--chakra-blue) !important;
+}
+html[data-theme="light"] [class*="text-emerald-"],
+html[data-theme="light"] [class*="text-green-"] {
+  color: var(--green) !important;
+}
+html[data-theme="light"] [class*="text-amber-"],
+html[data-theme="light"] [class*="text-red-"],
+html[data-theme="light"] [class*="text-rose-"],
+html[data-theme="light"] [class*="text-orange-"],
+html[data-theme="light"] [class*="text-saffron"] {
+  color: var(--saffron-ink) !important;
+}
+html[data-theme="light"] [class*="border-white/"],
+html[data-theme="light"] [class*="border-blue-"],
+html[data-theme="light"] [class*="border-emerald-"],
+html[data-theme="light"] [class*="border-amber-"] {
+  border-color: var(--line) !important;
+}
+html[data-theme="light"] .glass {
+  background-color: var(--glass);
+  border-color: var(--line);
+  box-shadow: 0 8px 22px rgba(12, 20, 43, 0.045);
+}
+html[data-theme="light"] .auth-glass {
+  background: rgba(255,255,255,.07);
+  border-color: rgba(7,12,35,.09);
+  box-shadow: 0 8px 24px rgba(12,20,43,.055), inset 0 1px 0 rgba(255,255,255,.16);
+}
+html[data-theme="light"] .auth-glass-aside {
+  background: rgba(255,255,255,.025);
+}
+html[data-theme="light"] .auth-input {
+  color: #10172B;
+  background: rgba(255,255,255,.12);
+  border-color: rgba(16,23,43,.22);
+}
+html[data-theme="light"] .auth-input::placeholder { color: rgba(16,23,43,.55); }
+html[data-theme="light"] .auth-field-error { color: #B42318; }
+html[data-theme="light"] .auth-error-box { color: #912018; }
+html[data-theme="light"] select,
+html[data-theme="light"] option { color-scheme: light; }
+html[data-theme="light"] .theme-toggle {
+  color: var(--text-primary);
+  border-color: var(--line);
+  background: rgba(7, 12, 35, 0.035);
+}

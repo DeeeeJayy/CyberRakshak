@@ -1,0 +1,6 @@
+# Local-only overrides for `start.ps1`. Keep mock authentication emails off in
+# the base Compose file so production deployments continue to require a provider.
+services:
+  app:
+    environment:
+      CYBERRAKSHAK_LOCAL_EMAIL_MODE: mock
